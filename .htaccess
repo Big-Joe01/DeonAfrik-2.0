@@ -1,0 +1,54 @@
+Options -Indexes
+ServerSignature Off
+
+# Rewrite engine
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+</IfModule>
+
+# Security headers
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set X-XSS-Protection "1; mode=block"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# File upload limits (override php.ini for larger video uploads)
+<IfModule mod_php.c>
+    php_value upload_max_filesize 210M
+    php_value post_max_size 215M
+    php_value max_execution_time 300
+    php_value max_input_time 300
+</IfModule>
+
+# Prevent direct access to sensitive files
+<FilesMatch "\.(json|log|env|git|md)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Block access to data folder
+<IfModule mod_rewrite.c>
+    RewriteRule ^data/ - [F,L]
+</IfModule>
+
+# Allow video files
+<IfModule mod_mime.c>
+    AddType video/mp4  .mp4
+    AddType video/webm .webm
+    AddType video/ogg  .ogv
+</IfModule>
+
+# Cache static assets
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/jpeg    "access plus 1 month"
+    ExpiresByType image/png     "access plus 1 month"
+    ExpiresByType image/webp    "access plus 1 month"
+    ExpiresByType video/mp4     "access plus 1 month"
+    ExpiresByType video/webm    "access plus 1 month"
+    ExpiresByType text/css      "access plus 1 week"
+    ExpiresByType application/javascript "access plus 1 week"
+</IfModule>
